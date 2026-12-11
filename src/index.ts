@@ -23,6 +23,7 @@ import leaderboardCommand from './commands/leaderboard.js';
 import marryCommand from './commands/marry.js';
 import divorceCommand from './commands/divorce.js';
 import marriageCommand from './commands/marriage.js';
+import marriagesCommand from './commands/marriages.js';
 import { CooldownManager } from './lib/cooldowns.js';
 import { loadStats, startAutoFlush, flushStats } from './lib/statsStore.js';
 
@@ -75,6 +76,7 @@ async function main() {
     marryCommand,
     divorceCommand,
     marriageCommand,
+    marriagesCommand,
   ]) {
     client.utility.set(util.name, util);
   }

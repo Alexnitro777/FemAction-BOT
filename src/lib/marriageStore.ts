@@ -56,6 +56,29 @@ export function getPartnerId(record: MarriageRecord, userId: string): string {
   return record.userA === userId ? record.userB : record.userA;
 }
 
+export function getGuildMarriages(guildId: string): MarriageRecord[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT guild_id, user_a, user_b, married_at
+       FROM marriages
+       WHERE guild_id = ?
+       ORDER BY married_at ASC`
+    )
+    .all(guildId) as Array<{
+    guild_id: string;
+    user_a: string;
+    user_b: string;
+    married_at: number;
+  }>;
+
+  return rows.map((row) => ({
+    guildId: row.guild_id,
+    userA: row.user_a,
+    userB: row.user_b,
+    marriedAt: row.married_at,
+  }));
+}
+
 export function createMarriage(
   guildId: string,
   user1: string,

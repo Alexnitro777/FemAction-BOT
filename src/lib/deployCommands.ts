@@ -18,6 +18,7 @@ import leaderboardCommand from '../commands/leaderboard.js';
 import marryCommand from '../commands/marry.js';
 import divorceCommand from '../commands/divorce.js';
 import marriageCommand from '../commands/marriage.js';
+import marriagesCommand from '../commands/marriages.js';
 
 async function deploy() {
   const { actions } = await loadActions();
@@ -115,6 +116,15 @@ async function deploy() {
           .setDescription('Чей брак посмотреть (по умолчанию — ваш)')
           .setRequired(false)
       )
+      .toJSON()
+  );
+
+  body.push(
+    new SlashCommandBuilder()
+      .setName(marriagesCommand.name)
+      .setDescription(marriagesCommand.description)
+      .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+      .setContexts(InteractionContextType.Guild)
       .toJSON()
   );
 
