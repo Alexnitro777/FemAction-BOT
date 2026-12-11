@@ -89,7 +89,25 @@ const command: UtilityCommand = {
     let resolved = false;
 
     collector.on('collect', async (btn) => {
-      if (btn.user.id !== target.id) {
+      const isTarget = btn.user.id === target.id;
+      const isInitiator = btn.user.id === initiator.id;
+
+      if (btn.customId === 'marry_decline' && (isTarget || isInitiator)) {
+        resolved = true;
+        collector.stop('resolved');
+        const declined = new EmbedBuilder()
+          .setColor(0x888888)
+          .setTitle(isInitiator ? '🚫 Предложение отменено' : '💔 Предложение отклонено')
+          .setDescription(
+            isInitiator
+              ? `<@${initiator.id}> отменил(а) предложение для <@${target.id}>.`
+              : `<@${target.id}> отклонил(а) предложение <@${initiator.id}>.`
+          );
+        await btn.update({ content: '', embeds: [declined], components: [] });
+        return;
+      }
+
+      if (!isTarget) {
         await btn.reply({
           content: 'Ответить на это предложение может только выбранный пользователь.',
           flags: MessageFlags.Ephemeral,
@@ -99,15 +117,6 @@ const command: UtilityCommand = {
 
       resolved = true;
       collector.stop('resolved');
-
-      if (btn.customId === 'marry_decline') {
-        const declined = new EmbedBuilder()
-          .setColor(0x888888)
-          .setTitle('💔 Предложение отклонено')
-          .setDescription(`<@${target.id}> отклонил(а) предложение <@${initiator.id}>.`);
-        await btn.update({ content: '', embeds: [declined], components: [] });
-        return;
-      }
 
       if (
         getMarriage(interaction.guildId!, initiator.id) ||
