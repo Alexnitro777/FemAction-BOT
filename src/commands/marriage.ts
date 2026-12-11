@@ -31,12 +31,14 @@ const command: UtilityCommand = {
     const unixSeconds = Math.floor(record.marriedAt / 1000);
     const days = Math.max(0, Math.floor((Date.now() - record.marriedAt) / DAY_MS));
     const duration = `${days} дн.`;
+    const member = await interaction.guild?.members.fetch(target.id).catch(() => null);
+    const avatarUrl = member?.displayAvatarURL() ?? target.displayAvatarURL();
 
     const embed = new EmbedBuilder()
       .setColor(0xff7fa5)
       .setTitle('💍 Информация о браке')
-      .setThumbnail(target.displayAvatarURL())
-      .setDescription(`<@${target.id}> в браке с <@${partnerId}>`)
+      .setThumbnail(avatarUrl)
+      .setDescription(`<@${target.id}> в браке с <@${partnerId}>.`)
       .addFields(
         { name: '📅 Дата заключения', value: `<t:${unixSeconds}:D>`, inline: true },
         { name: '⏳ В браке', value: duration, inline: true }
