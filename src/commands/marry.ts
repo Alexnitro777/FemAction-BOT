@@ -9,7 +9,7 @@ import {
 import type { UtilityCommand } from '../types.js';
 import { createMarriage, getMarriage } from '../lib/marriageStore.js';
 
-const PROPOSAL_TIMEOUT_MS = 60_000;
+const PROPOSAL_TIMEOUT_MS = 120_000;
 
 const command: UtilityCommand = {
   name: 'венчаться',
@@ -61,11 +61,11 @@ const command: UtilityCommand = {
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
         .setCustomId('marry_accept')
-        .setLabel('Принять')
+        .setLabel('Согласиться')
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId('marry_decline')
-        .setLabel('Отказать')
+        .setLabel('Отказаться')
         .setStyle(ButtonStyle.Danger)
     );
 
