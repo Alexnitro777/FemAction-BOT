@@ -2,18 +2,7 @@ import { EmbedBuilder, MessageFlags } from 'discord.js';
 import type { UtilityCommand } from '../types.js';
 import { getMarriage, getPartnerId } from '../lib/marriageStore.js';
 
-function formatMarriageDuration(ms: number): string {
-  const totalMinutes = Math.max(0, Math.floor(ms / 60_000));
-  const days = Math.floor(totalMinutes / (60 * 24));
-  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
-  const minutes = totalMinutes % 60;
-
-  const parts: string[] = [];
-  if (days > 0) parts.push(`${days} дн.`);
-  if (hours > 0) parts.push(`${hours} ч.`);
-  if (minutes > 0 || parts.length === 0) parts.push(`${minutes} мин.`);
-  return parts.join(' ');
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const command: UtilityCommand = {
   name: 'брак',
@@ -40,7 +29,8 @@ const command: UtilityCommand = {
 
     const partnerId = getPartnerId(record, target.id);
     const unixSeconds = Math.floor(record.marriedAt / 1000);
-    const duration = formatMarriageDuration(Date.now() - record.marriedAt);
+    const days = Math.max(0, Math.floor((Date.now() - record.marriedAt) / DAY_MS));
+    const duration = `${days} дн.`;
 
     const embed = new EmbedBuilder()
       .setColor(0xff7fa5)
