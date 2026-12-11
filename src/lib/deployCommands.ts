@@ -15,6 +15,9 @@ import statisticsCommand from '../commands/statistics.js';
 import backfillCommand from '../commands/backfill.js';
 import postCommand from '../commands/post.js';
 import leaderboardCommand from '../commands/leaderboard.js';
+import marryCommand from '../commands/marry.js';
+import divorceCommand from '../commands/divorce.js';
+import marriageCommand from '../commands/marriage.js';
 
 async function deploy() {
   const { actions } = await loadActions();
@@ -65,6 +68,51 @@ async function deploy() {
         opt
           .setName('цель')
           .setDescription('Чью статистику показать (по умолчанию — твою)')
+          .setRequired(false)
+      )
+      .toJSON()
+  );
+
+  body.push(
+    new SlashCommandBuilder()
+      .setName(marryCommand.name)
+      .setDescription(marryCommand.description)
+      .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+      .setContexts(InteractionContextType.Guild)
+      .addUserOption((opt) =>
+        opt
+          .setName('пользователь')
+          .setDescription('Кому сделать предложение')
+          .setRequired(true)
+      )
+      .toJSON()
+  );
+
+  body.push(
+    new SlashCommandBuilder()
+      .setName(divorceCommand.name)
+      .setDescription(divorceCommand.description)
+      .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+      .setContexts(InteractionContextType.Guild)
+      .addUserOption((opt) =>
+        opt
+          .setName('пользователь')
+          .setDescription('С кем расторгнуть брак')
+          .setRequired(true)
+      )
+      .toJSON()
+  );
+
+  body.push(
+    new SlashCommandBuilder()
+      .setName(marriageCommand.name)
+      .setDescription(marriageCommand.description)
+      .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+      .setContexts(InteractionContextType.Guild)
+      .addUserOption((opt) =>
+        opt
+          .setName('пользователь')
+          .setDescription('Чей брак посмотреть (по умолчанию — ваш)')
           .setRequired(false)
       )
       .toJSON()

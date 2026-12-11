@@ -1,0 +1,143 @@
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ComponentType,
+  EmbedBuilder,
+  MessageFlags,
+} from 'discord.js';
+import type { UtilityCommand } from '../types.js';
+import { createMarriage, getMarriage } from '../lib/marriageStore.js';
+
+const PROPOSAL_TIMEOUT_MS = 60_000;
+
+const command: UtilityCommand = {
+  name: 'венчаться',
+  description: 'Сделать предложение руки и сердца выбранному пользователю.',
+  executeSlash: async (interaction) => {
+    if (!interaction.guildId) {
+      await interaction.reply({
+        content: 'Эта команда доступна только на сервере.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    const target = interaction.options.getUser('пользователь', true);
+    const initiator = interaction.user;
+
+    if (target.id === initiator.id) {
+      await interaction.reply({
+        content: 'Нельзя обвенчаться с самим собой.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    if (target.bot) {
+      await interaction.reply({
+        content: 'Нельзя обвенчаться с ботом.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    if (getMarriage(interaction.guildId, initiator.id)) {
+      await interaction.reply({
+        content: 'Вы уже состоите в браке на этом сервере.',
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    if (getMarriage(interaction.guildId, target.id)) {
+      await interaction.reply({
+        content: `<@${target.id}> уже состоит в браке на этом сервере.`,
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder()
+        .setCustomId('marry_accept')
+        .setLabel('Принять')
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId('marry_decline')
+        .setLabel('Отказать')
+        .setStyle(ButtonStyle.Danger)
+    );
+
+    const embed = new EmbedBuilder()
+      .setColor(0xff7fa5)
+      .setTitle('💍 Предложение руки и сердца')
+      .setDescription(`<@${initiator.id}> предлагает <@${target.id}> вступить в брак!`);
+
+    const response = await interaction.reply({
+      content: `<@${target.id}>`,
+      embeds: [embed],
+      components: [row],
+    });
+
+    const message = await response.fetch();
+    const collector = message.createMessageComponentCollector({
+      componentType: ComponentType.Button,
+      time: PROPOSAL_TIMEOUT_MS,
+    });
+
+    let resolved = false;
+
+    collector.on('collect', async (btn) => {
+      if (btn.user.id !== target.id) {
+        await btn.reply({
+          content: 'Ответить на это предложение может только выбранный пользователь.',
+          flags: MessageFlags.Ephemeral,
+        });
+        return;
+      }
+
+      resolved = true;
+      collector.stop('resolved');
+
+      if (btn.customId === 'marry_decline') {
+        const declined = new EmbedBuilder()
+          .setColor(0x888888)
+          .setTitle('💔 Предложение отклонено')
+          .setDescription(`<@${target.id}> отклонил(а) предложение <@${initiator.id}>.`);
+        await btn.update({ content: '', embeds: [declined], components: [] });
+        return;
+      }
+
+      if (
+        getMarriage(interaction.guildId!, initiator.id) ||
+        getMarriage(interaction.guildId!, target.id)
+      ) {
+        const conflict = new EmbedBuilder()
+          .setColor(0x888888)
+          .setTitle('❌ Не удалось заключить брак')
+          .setDescription('Один из участников уже успел вступить в другой брак.');
+        await btn.update({ content: '', embeds: [conflict], components: [] });
+        return;
+      }
+
+      createMarriage(interaction.guildId!, initiator.id, target.id);
+      const accepted = new EmbedBuilder()
+        .setColor(0xff7fa5)
+        .setTitle('💖 Брак заключён!')
+        .setDescription(`<@${initiator.id}> и <@${target.id}> теперь в браке!`);
+      await btn.update({ content: '', embeds: [accepted], components: [] });
+    });
+
+    collector.on('end', async (_collected, reason) => {
+      if (resolved || reason !== 'time') return;
+      const expired = new EmbedBuilder()
+        .setColor(0x888888)
+        .setTitle('⌛ Время вышло')
+        .setDescription(`<@${target.id}> не успел(а) ответить на предложение <@${initiator.id}>.`);
+      await interaction.editReply({ content: '', embeds: [expired], components: [] }).catch(() => {});
+    });
+  },
+};
+
+export default command;

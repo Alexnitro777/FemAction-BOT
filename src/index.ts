@@ -20,6 +20,9 @@ import statisticsCommand from './commands/statistics.js';
 import backfillCommand from './commands/backfill.js';
 import postCommand from './commands/post.js';
 import leaderboardCommand from './commands/leaderboard.js';
+import marryCommand from './commands/marry.js';
+import divorceCommand from './commands/divorce.js';
+import marriageCommand from './commands/marriage.js';
 import { CooldownManager } from './lib/cooldowns.js';
 import { loadStats, startAutoFlush, flushStats } from './lib/statsStore.js';
 
@@ -69,6 +72,9 @@ async function main() {
     backfillCommand,
     postCommand,
     leaderboardCommand,
+    marryCommand,
+    divorceCommand,
+    marriageCommand,
   ]) {
     client.utility.set(util.name, util);
   }

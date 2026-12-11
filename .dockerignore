@@ -7,3 +7,4 @@ README.md
 *.log
 npm-debug.log*
 .DS_Store
+graphify-out
