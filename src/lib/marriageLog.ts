@@ -32,6 +32,7 @@ export async function logMarriageEvent(
             .setTitle('💔 Брак расторгнут')
             .setDescription(`<@${event.initiatorId}> расторг брак с <@${event.partnerId}>.`)
             .setTimestamp(event.divorcedAt ?? Date.now());
+    embed.setFooter({ text: 'Браки' });
 
     // WHY: render user mentions in logs without pinging members
     await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
