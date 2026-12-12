@@ -8,6 +8,7 @@ import {
 } from 'discord.js';
 import type { UtilityCommand } from '../types.js';
 import { createMarriage, getMarriage } from '../lib/marriageStore.js';
+import { logMarriageEvent } from '../lib/marriageLog.js';
 
 const PROPOSAL_TIMEOUT_MS = 120_000;
 
@@ -130,12 +131,18 @@ const command: UtilityCommand = {
         return;
       }
 
-      createMarriage(interaction.guildId!, initiator.id, target.id);
+      const record = createMarriage(interaction.guildId!, initiator.id, target.id);
       const accepted = new EmbedBuilder()
         .setColor(0xff7fa5)
         .setTitle('💖 Брак заключён!')
         .setDescription(`<@${initiator.id}> и <@${target.id}> теперь в браке!`);
       await btn.update({ content: '', embeds: [accepted], components: [] });
+      await logMarriageEvent(interaction.client, {
+        type: 'married',
+        user1Id: initiator.id,
+        user2Id: target.id,
+        marriedAt: record.marriedAt,
+      });
     });
 
     collector.on('end', async (_collected, reason) => {

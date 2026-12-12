@@ -1,6 +1,7 @@
 import { EmbedBuilder, MessageFlags } from 'discord.js';
 import type { UtilityCommand } from '../types.js';
 import { deleteMarriage, getMarriage, getPartnerId } from '../lib/marriageStore.js';
+import { logMarriageEvent } from '../lib/marriageLog.js';
 
 const command: UtilityCommand = {
   name: 'развенчаться',
@@ -26,7 +27,14 @@ const command: UtilityCommand = {
       return;
     }
 
-    deleteMarriage(interaction.guildId, initiator.id, target.id);
+    const deleted = deleteMarriage(interaction.guildId, initiator.id, target.id);
+    if (!deleted) {
+      await interaction.reply({
+        content: `Вы не состоите в браке с <@${target.id}>.`,
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
 
     const embed = new EmbedBuilder()
       .setColor(0x888888)
@@ -34,6 +42,12 @@ const command: UtilityCommand = {
       .setDescription(`<@${initiator.id}> и <@${target.id}> больше не в браке.`);
 
     await interaction.reply({ embeds: [embed] });
+    await logMarriageEvent(interaction.client, {
+      type: 'divorced',
+      initiatorId: initiator.id,
+      partnerId: target.id,
+      divorcedAt: Date.now(),
+    });
   },
 };
 

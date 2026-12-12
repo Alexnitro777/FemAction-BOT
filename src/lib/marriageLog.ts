@@ -1,0 +1,41 @@
+import { EmbedBuilder, type Client } from 'discord.js';
+import { config } from '../config.js';
+
+export type MarriageLogEvent =
+  | { type: 'married'; user1Id: string; user2Id: string; marriedAt: number }
+  | { type: 'divorced'; initiatorId: string; partnerId: string; divorcedAt?: number };
+
+export async function logMarriageEvent(
+  client: Client,
+  event: MarriageLogEvent,
+  channelId = config.marriageLogChannelId
+): Promise<void> {
+  if (!channelId) return;
+
+  try {
+    const channel =
+      client.channels.cache.get(channelId) ?? (await client.channels.fetch(channelId));
+    if (!channel || !channel.isSendable()) {
+      console.warn(`[marriageLog] Канал ${channelId} не найден или недоступен для отправки.`);
+      return;
+    }
+
+    const embed =
+      event.type === 'married'
+        ? new EmbedBuilder()
+            .setColor(0xff7fa5)
+            .setTitle('💖 Заключён брак')
+            .setDescription(`<@${event.user1Id}> и <@${event.user2Id}> заключили брак.`)
+            .setTimestamp(event.marriedAt)
+        : new EmbedBuilder()
+            .setColor(0x888888)
+            .setTitle('💔 Брак расторгнут')
+            .setDescription(`<@${event.initiatorId}> расторг(ла) брак с <@${event.partnerId}>.`)
+            .setTimestamp(event.divorcedAt ?? Date.now());
+
+    // WHY: render user mentions in logs without pinging members
+    await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+  } catch (err) {
+    console.error(`[marriageLog] Не удалось отправить лог в канал ${channelId}:`, err);
+  }
+}
