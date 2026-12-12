@@ -30,7 +30,7 @@ export async function logMarriageEvent(
         : new EmbedBuilder()
             .setColor(0x888888)
             .setTitle('💔 Брак расторгнут')
-            .setDescription(`<@${event.initiatorId}> расторг(ла) брак с <@${event.partnerId}>.`)
+            .setDescription(`<@${event.initiatorId}> расторг брак с <@${event.partnerId}>.`)
             .setTimestamp(event.divorcedAt ?? Date.now());
 
     // WHY: render user mentions in logs without pinging members
