@@ -6,10 +6,8 @@ import {
 } from 'discord.js';
 import { config } from '../config.js';
 import { getGuildMarriages, getMarriage } from './marriageStore.js';
-import {
-  logMarriageRoleEvent,
-  type MarriageRoleReason,
-} from './marriageLog.js';
+import { logMarriageRoleEvent } from './marriageLog.js';
+import { fetchAllGuildMembers } from './guildMembers.js';
 
 const missingRoleWarned = new Set<string>();
 
@@ -28,7 +26,6 @@ function describeRoleError(err: unknown): string {
 
 export async function syncMarriageRoleForMember(
   member: GuildMember,
-  reason: MarriageRoleReason,
   opts?: {
     roleId?: string;
     isMarried?: boolean;
@@ -69,7 +66,6 @@ export async function syncMarriageRoleForMember(
       action: 'granted',
       userId: member.id,
       roleId,
-      reason,
     });
     return 'granted';
   }
@@ -87,15 +83,13 @@ export async function syncMarriageRoleForMember(
     action: 'revoked',
     userId: member.id,
     roleId,
-    reason,
   });
   return 'revoked';
 }
 
 export async function syncMarriageRolesForUsers(
   guild: Guild,
-  userIds: string[],
-  reason: MarriageRoleReason
+  userIds: string[]
 ): Promise<void> {
   if (!config.marriageRoleId || !inScope(guild.id)) return;
 
@@ -104,7 +98,7 @@ export async function syncMarriageRolesForUsers(
       guild.members.cache.get(userId) ??
       (await guild.members.fetch(userId).catch(() => null));
     if (!member) continue;
-    await syncMarriageRoleForMember(member, reason);
+    await syncMarriageRoleForMember(member);
   }
 }
 
@@ -118,7 +112,7 @@ export async function syncAllMarriageRoles(client: Client): Promise<void> {
 
   for (const guild of guilds) {
     try {
-      await guild.members.fetch();
+      await fetchAllGuildMembers(guild);
     } catch (err) {
       console.warn(
         `[marriageRoles] Не удалось загрузить участников сервера ${guild.id}: ${(err as Error).message}.`
@@ -146,7 +140,7 @@ export async function syncAllMarriageRoles(client: Client): Promise<void> {
       const member = guild.members.cache.get(userId);
       if (!member || member.user.bot) continue;
 
-      const result = await syncMarriageRoleForMember(member, 'startup_sync', {
+      const result = await syncMarriageRoleForMember(member, {
         isMarried: marriedIds.has(userId),
       });
       if (result === 'granted') granted++;
@@ -168,7 +162,7 @@ export function registerMarriageRoleHandlers(client: Client): void {
 
   client.on(Events.GuildMemberAdd, async (member) => {
     try {
-      await syncMarriageRoleForMember(member, 'member_join');
+      await syncMarriageRoleForMember(member);
     } catch (err) {
       console.error('[marriageRoles] Ошибка при входе участника:', err);
     }
@@ -186,7 +180,7 @@ export function registerMarriageRoleHandlers(client: Client): void {
     }
 
     try {
-      await syncMarriageRoleForMember(newMember, 'manual_change');
+      await syncMarriageRoleForMember(newMember);
     } catch (err) {
       console.error('[marriageRoles] Ошибка при изменении ролей участника:', err);
     }

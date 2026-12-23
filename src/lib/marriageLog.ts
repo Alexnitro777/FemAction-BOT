@@ -41,28 +41,12 @@ export async function logMarriageEvent(
   }
 }
 
-export type MarriageRoleReason =
-  | 'married'
-  | 'divorced'
-  | 'startup_sync'
-  | 'member_join'
-  | 'manual_change';
-
 export interface MarriageRoleLogEvent {
   action: 'granted' | 'revoked';
   userId: string;
   roleId: string;
-  reason: MarriageRoleReason;
   timestamp?: number;
 }
-
-const REASON_LABELS: Record<MarriageRoleReason, string> = {
-  married: 'Заключён брак',
-  divorced: 'Брак расторгнут',
-  startup_sync: 'Синхронизация при запуске',
-  member_join: 'Возврат на сервер',
-  manual_change: 'Ручное изменение роли',
-};
 
 export async function logMarriageRoleEvent(
   client: Client,
@@ -85,15 +69,15 @@ export async function logMarriageRoleEvent(
             .setColor(0xff7fa5)
             .setTitle('💍 Выдана брачная роль')
             .setDescription(
-              `Пользователю <@${event.userId}> выдана роль <@&${event.roleId}>.\nПричина: ${REASON_LABELS[event.reason]}.`
+              `Пользователю <@${event.userId}> выдана роль <@&${event.roleId}>.`
             )
         : new EmbedBuilder()
             .setColor(0x888888)
             .setTitle('💔 Снята брачная роль')
             .setDescription(
-              `У пользователя <@${event.userId}> снята роль <@&${event.roleId}>.\nПричина: ${REASON_LABELS[event.reason]}.`
+              `У пользователя <@${event.userId}> снята роль <@&${event.roleId}>.`
             );
-    embed.setFooter({ text: 'Брачные роли' }).setTimestamp(event.timestamp ?? Date.now());
+    embed.setFooter({ text: 'Брак' }).setTimestamp(event.timestamp ?? Date.now());
 
     // WHY: render user and role mentions in logs without pinging anyone
     await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });

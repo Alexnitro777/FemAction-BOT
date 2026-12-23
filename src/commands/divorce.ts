@@ -50,11 +50,10 @@ const command: UtilityCommand = {
       divorcedAt: Date.now(),
     });
     if (interaction.guild) {
-      await syncMarriageRolesForUsers(
-        interaction.guild,
-        [initiator.id, target.id],
-        'divorced'
-      );
+      await syncMarriageRolesForUsers(interaction.guild, [
+        initiator.id,
+        target.id,
+      ]);
     }
   },
 };

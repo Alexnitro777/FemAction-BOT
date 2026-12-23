@@ -19,6 +19,7 @@ import {
   getRemoveUnearnedRoles,
 } from '../lib/rewardsConfig.js';
 import { config } from '../config.js';
+import { fetchAllGuildMembers } from '../lib/guildMembers.js';
 
 const VOICE_TICK_MS = 15 * 1000;
 const MAX_TICK_MS = VOICE_TICK_MS * 2;
@@ -316,7 +317,7 @@ async function sweepRoles(client: BotClient): Promise<void> {
   if (!guild) return;
 
   try {
-    await guild.members.fetch();
+    await fetchAllGuildMembers(guild);
   } catch (err) {
     console.warn(
       `[rewards] Не удалось загрузить участников для сверки: ${(err as Error).message}.`

@@ -145,11 +145,10 @@ const command: UtilityCommand = {
         marriedAt: record.marriedAt,
       });
       if (interaction.guild) {
-        await syncMarriageRolesForUsers(
-          interaction.guild,
-          [initiator.id, target.id],
-          'married'
-        );
+        await syncMarriageRolesForUsers(interaction.guild, [
+          initiator.id,
+          target.id,
+        ]);
       }
     });
 

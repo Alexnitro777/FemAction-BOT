@@ -10,6 +10,7 @@ import type { UtilityCommand } from '../types.js';
 import { getGuildUserIds, getStats } from '../lib/statsStore.js';
 import { getActiveVoiceMs } from '../events/activity.js';
 import { formatMessageCount, formatVoiceShort } from '../lib/formatTime.js';
+import { fetchAllGuildMembers } from '../lib/guildMembers.js';
 
 const TOP_LIMIT = 10;
 const COLLECTOR_MS = 2 * 60 * 1000;
@@ -113,7 +114,7 @@ const command: UtilityCommand = {
 
     let memberIds: Set<string>;
     try {
-      const members = await guild.members.fetch();
+      const members = await fetchAllGuildMembers(guild);
       memberIds = new Set(members.keys());
     } catch {
       memberIds = new Set(guild.members.cache.keys());
