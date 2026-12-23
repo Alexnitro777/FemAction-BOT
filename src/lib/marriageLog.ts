@@ -77,10 +77,13 @@ export async function logMarriageRoleEvent(
             .setDescription(
               `У няшки <@${event.userId}> снята роль <@&${event.roleId}>.`
             );
-    embed.setFooter({ text: 'Брак' }).setTimestamp(event.timestamp ?? Date.now());
+    embed.setFooter({ text: `ID: ${event.userId}` }).setTimestamp(event.timestamp ?? Date.now());
 
-    // WHY: render user and role mentions in logs without pinging anyone
-    await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+    await channel.send({
+      content: `<@${event.userId}>`,
+      embeds: [embed],
+      allowedMentions: { users: [event.userId] },
+    });
   } catch (err) {
     console.error(`[marriageLog] Не удалось отправить лог роли в канал ${channelId}:`, err);
   }
