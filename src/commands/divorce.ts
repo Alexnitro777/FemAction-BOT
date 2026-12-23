@@ -6,7 +6,7 @@ import { syncMarriageRolesForUsers } from '../lib/marriageRoles.js';
 
 const command: UtilityCommand = {
   name: 'развенчаться',
-  description: 'Расторгнуть брак с выбранным пользователем.',
+  description: 'Расторгнуть брак с выбранной няшкой.',
   executeSlash: async (interaction) => {
     if (!interaction.guildId) {
       await interaction.reply({
@@ -16,7 +16,7 @@ const command: UtilityCommand = {
       return;
     }
 
-    const target = interaction.options.getUser('пользователь', true);
+    const target = interaction.options.getUser('цель', true);
     const initiator = interaction.user;
 
     const record = getMarriage(interaction.guildId, initiator.id);

@@ -6,7 +6,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const command: UtilityCommand = {
   name: 'брак',
-  description: 'Показать информацию о браке пользователя.',
+  description: 'Показать информацию о браке няшки.',
   executeSlash: async (interaction) => {
     if (!interaction.guildId) {
       await interaction.reply({
@@ -16,7 +16,7 @@ const command: UtilityCommand = {
       return;
     }
 
-    const target = interaction.options.getUser('пользователь') ?? interaction.user;
+    const target = interaction.options.getUser('цель') ?? interaction.user;
     const record = getMarriage(interaction.guildId, target.id);
 
     if (!record) {

@@ -15,7 +15,7 @@ const PROPOSAL_TIMEOUT_MS = 120_000;
 
 const command: UtilityCommand = {
   name: 'венчаться',
-  description: 'Сделать предложение руки и сердца выбранному пользователю.',
+  description: 'Сделать предложение руки и сердца выбранной няшке.',
   executeSlash: async (interaction) => {
     if (!interaction.guildId) {
       await interaction.reply({
@@ -25,7 +25,7 @@ const command: UtilityCommand = {
       return;
     }
 
-    const target = interaction.options.getUser('пользователь', true);
+    const target = interaction.options.getUser('цель', true);
     const initiator = interaction.user;
 
     if (target.id === initiator.id) {
@@ -111,7 +111,7 @@ const command: UtilityCommand = {
 
       if (!isTarget) {
         await btn.reply({
-          content: 'Ответить на это предложение может только выбранный пользователь.',
+          content: 'Ответить на это предложение может только выбранная няшка.',
           flags: MessageFlags.Ephemeral,
         });
         return;

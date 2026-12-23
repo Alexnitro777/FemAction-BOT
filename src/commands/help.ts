@@ -2,6 +2,7 @@ import { EmbedBuilder, MessageFlags } from 'discord.js';
 import type { BotClient, UtilityCommand } from '../types.js';
 
 const HIDDEN_UTILITY = new Set(['скан', 'запостить']);
+const MARRIAGE_COMMANDS = new Set(['венчаться', 'развенчаться', 'брак', 'браки']);
 
 function formatLine(name: string, description: string): string {
   return `> \`/${name}\` — ${description}`;
@@ -21,16 +22,22 @@ function buildHelpEmbed(client: BotClient): EmbedBuilder {
     }
   });
 
+  const marriageCommands: string[] = [];
   const utilCommands: string[] = [];
   client.utility.forEach((u) => {
     if (!u.executeSlash || HIDDEN_UTILITY.has(u.name)) return;
-    utilCommands.push(formatLine(u.name, u.description));
+    const line = formatLine(u.name, u.description);
+    if (MARRIAGE_COMMANDS.has(u.name)) {
+      marriageCommands.push(line);
+    } else {
+      utilCommands.push(line);
+    }
   });
 
   const embed = new EmbedBuilder()
     .setTitle('✨ Список команд')
     .setColor(0xff7fa5)
-    .setFooter({ text: '💡 Для РП-команд укажи @пользователя как цель действия.' });
+    .setFooter({ text: '💡 Для РП-команд укажи @няшку как цель действия.' });
 
   const fields: { name: string; value: string }[] = [];
 
@@ -40,12 +47,14 @@ function buildHelpEmbed(client: BotClient): EmbedBuilder {
   if (otherCommands.length > 0) {
     fields.push({ name: '🎲 Другие команды', value: otherCommands.join('\n') });
   }
+  if (marriageCommands.length > 0) {
+    fields.push({ name: '💍 Браки', value: marriageCommands.join('\n') });
+  }
   if (utilCommands.length > 0) {
     fields.push({ name: '🛠️ Утилиты', value: utilCommands.join('\n') });
   }
 
   if (fields.length > 0) {
-    embed.setDescription('Выбери команду и подари тёплый момент 💗');
     embed.addFields(fields);
   } else {
     embed.setDescription('Команды не загружены.');

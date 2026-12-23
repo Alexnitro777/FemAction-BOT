@@ -82,7 +82,7 @@ async function deploy() {
       .setContexts(InteractionContextType.Guild)
       .addUserOption((opt) =>
         opt
-          .setName('пользователь')
+          .setName('цель')
           .setDescription('Кому сделать предложение')
           .setRequired(true)
       )
@@ -97,7 +97,7 @@ async function deploy() {
       .setContexts(InteractionContextType.Guild)
       .addUserOption((opt) =>
         opt
-          .setName('пользователь')
+          .setName('цель')
           .setDescription('С кем расторгнуть брак')
           .setRequired(true)
       )
@@ -112,7 +112,7 @@ async function deploy() {
       .setContexts(InteractionContextType.Guild)
       .addUserOption((opt) =>
         opt
-          .setName('пользователь')
+          .setName('цель')
           .setDescription('Чей брак посмотреть (по умолчанию — ваш)')
           .setRequired(false)
       )

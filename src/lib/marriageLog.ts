@@ -69,13 +69,13 @@ export async function logMarriageRoleEvent(
             .setColor(0xff7fa5)
             .setTitle('💍 Выдана брачная роль')
             .setDescription(
-              `Пользователю <@${event.userId}> выдана роль <@&${event.roleId}>.`
+              `Няшке <@${event.userId}> выдана роль <@&${event.roleId}>.`
             )
         : new EmbedBuilder()
             .setColor(0x888888)
             .setTitle('💔 Снята брачная роль')
             .setDescription(
-              `У пользователя <@${event.userId}> снята роль <@&${event.roleId}>.`
+              `У няшки <@${event.userId}> снята роль <@&${event.roleId}>.`
             );
     embed.setFooter({ text: 'Брак' }).setTimestamp(event.timestamp ?? Date.now());
 
