@@ -45,6 +45,8 @@ export interface MarriageRoleLogEvent {
   action: 'granted' | 'revoked';
   userId: string;
   roleId: string;
+  username?: string;
+  avatarURL?: string;
   timestamp?: number;
 }
 
@@ -77,6 +79,20 @@ export async function logMarriageRoleEvent(
             .setDescription(
               `У няшки <@${event.userId}> снята роль <@&${event.roleId}>.`
             );
+    let authorName = event.username;
+    let authorIcon = event.avatarURL;
+    if (!authorName) {
+      const user =
+        client.users.cache.get(event.userId) ??
+        (await client.users.fetch(event.userId).catch(() => null));
+      if (user) {
+        authorName = user.username;
+        authorIcon = user.displayAvatarURL();
+      }
+    }
+    if (authorName) {
+      embed.setAuthor({ name: authorName, iconURL: authorIcon });
+    }
     embed.setFooter({ text: `ID: ${event.userId}` }).setTimestamp(event.timestamp ?? Date.now());
 
     await channel.send({

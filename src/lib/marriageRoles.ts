@@ -66,6 +66,8 @@ export async function syncMarriageRoleForMember(
       action: 'granted',
       userId: member.id,
       roleId,
+      username: member.user.username,
+      avatarURL: member.displayAvatarURL(),
     });
     return 'granted';
   }
@@ -83,6 +85,8 @@ export async function syncMarriageRoleForMember(
     action: 'revoked',
     userId: member.id,
     roleId,
+    username: member.user.username,
+    avatarURL: member.displayAvatarURL(),
   });
   return 'revoked';
 }
