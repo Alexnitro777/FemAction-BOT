@@ -15,6 +15,7 @@ import {
   registerActivityHandlers,
   flushVoiceSessions,
 } from './events/activity.js';
+import { registerMarriageRoleHandlers } from './lib/marriageRoles.js';
 import helpCommand from './commands/help.js';
 import statisticsCommand from './commands/statistics.js';
 import backfillCommand from './commands/backfill.js';
@@ -83,6 +84,7 @@ async function main() {
 
   registerInteractionHandler(client);
   registerActivityHandlers(client);
+  registerMarriageRoleHandlers(client);
 
   client.once(Events.ClientReady, (c) => {
     console.log(`Бот запущен как ${c.user.tag}`);

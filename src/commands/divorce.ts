@@ -2,6 +2,7 @@ import { EmbedBuilder, MessageFlags } from 'discord.js';
 import type { UtilityCommand } from '../types.js';
 import { deleteMarriage, getMarriage, getPartnerId } from '../lib/marriageStore.js';
 import { logMarriageEvent } from '../lib/marriageLog.js';
+import { syncMarriageRolesForUsers } from '../lib/marriageRoles.js';
 
 const command: UtilityCommand = {
   name: 'развенчаться',
@@ -48,6 +49,13 @@ const command: UtilityCommand = {
       partnerId: target.id,
       divorcedAt: Date.now(),
     });
+    if (interaction.guild) {
+      await syncMarriageRolesForUsers(
+        interaction.guild,
+        [initiator.id, target.id],
+        'divorced'
+      );
+    }
   },
 };
 

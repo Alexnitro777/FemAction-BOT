@@ -9,6 +9,7 @@ import {
 import type { UtilityCommand } from '../types.js';
 import { createMarriage, getMarriage } from '../lib/marriageStore.js';
 import { logMarriageEvent } from '../lib/marriageLog.js';
+import { syncMarriageRolesForUsers } from '../lib/marriageRoles.js';
 
 const PROPOSAL_TIMEOUT_MS = 120_000;
 
@@ -143,6 +144,13 @@ const command: UtilityCommand = {
         user2Id: target.id,
         marriedAt: record.marriedAt,
       });
+      if (interaction.guild) {
+        await syncMarriageRolesForUsers(
+          interaction.guild,
+          [initiator.id, target.id],
+          'married'
+        );
+      }
     });
 
     collector.on('end', async (_collected, reason) => {

@@ -3,7 +3,9 @@
     "token": "",
     "clientId": "",
     "guildId": "",
-    "marriageLogChannelId": ""
+    "marriageLogChannelId": "",
+    "marriageRoleId": "",
+    "marriageRoleLogChannelId": ""
   },
   "gifs": {
     "поцеловать": [

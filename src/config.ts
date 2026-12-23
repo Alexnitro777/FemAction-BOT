@@ -9,6 +9,8 @@ interface RawConfig {
     clientId?: string;
     guildId?: string;
     marriageLogChannelId?: string;
+    marriageRoleId?: string;
+    marriageRoleLogChannelId?: string;
   };
   gifs?: Record<string, string[]>;
   silly?: Record<string, string[]>;
@@ -52,4 +54,6 @@ export const config = {
   clientId: required(discord.clientId, 'clientId'),
   guildId: discord.guildId ?? '',
   marriageLogChannelId: (discord.marriageLogChannelId ?? '').trim(),
+  marriageRoleId: (discord.marriageRoleId ?? '').trim(),
+  marriageRoleLogChannelId: (discord.marriageRoleLogChannelId ?? '').trim(),
 } as const;
